@@ -771,16 +771,34 @@
     intro.addEventListener('click', closeIntro);
     window.setTimeout(closeIntro, 4200);
 
-    // Isi galeri foto (foto-1.jpg s.d. foto-6.jpg) untuk popup
+        // Coba beberapa akhiran file sampai ada yang cocok
+    const exts = ['jpg', 'JPG', 'jpeg', 'JPEG', 'png', 'PNG'];
+    const loadImg = (img, link, base, onFail) => {
+      let i = 0;
+      const next = () => {
+        if (i === exts.length) { onFail(); return; }
+        const src = base + '.' + exts[i++];
+        link.href = src;
+        img.src = src;
+      };
+      img.onerror = next;
+      next();
+    };
+
+    // Galeri foto Education (foto-1 s.d. foto-6)
     const fillPhotos = (gridId, dir) => {
       const grid = document.getElementById(gridId);
       grid.innerHTML = '';
       for (let i = 1; i <= 6; i++) {
-        const file = 'foto-' + i + '.jpg';
-        grid.insertAdjacentHTML('beforeend',
-          '<a href="' + dir + file + '" target="_blank" class="relative aspect-[4/3] rounded-xl overflow-hidden bg-white/5 border border-white/10">' +
-          '<span class="absolute inset-0 flex items-center justify-center text-sm text-slate-500">' + file + '</span>' +
-          '<img src="' + dir + file + '" alt="Photo ' + i + '" class="relative w-full h-full object-cover hover:scale-105 transition" onerror="this.remove()"></a>');
+        const link = document.createElement('a');
+        link.target = '_blank';
+        link.className = 'aspect-[4/3] rounded-xl overflow-hidden bg-white/5 border border-white/10';
+        const img = document.createElement('img');
+        img.alt = 'Photo ' + i;
+        img.className = 'w-full h-full object-cover hover:scale-105 transition';
+        link.appendChild(img);
+        grid.appendChild(link);
+        loadImg(img, link, dir + 'foto-' + i, () => link.remove());
       }
     };
 
@@ -805,31 +823,27 @@
 
     // Popup Experience & Projects
     const expDialog = document.getElementById('expDialog');
-    const openExp = item => {
+        const openExp = item => {
       const dir = 'experience/' + item.dataset.folder + '/';
       document.getElementById('expTitle').textContent = item.dataset.name;
       const gallery = document.getElementById('expGallery');
       const empty = document.getElementById('expEmpty');
       gallery.innerHTML = '';
       empty.classList.add('hidden');
-      // Grid 4 kotak (2x2): sertifikat dan 3 foto.
-      // File yang tidak ada otomatis disembunyikan.
       ['sertifikat', 'foto-1', 'foto-2', 'foto-3'].forEach(name => {
         const isCert = name === 'sertifikat';
         const link = document.createElement('a');
-        link.href = dir + name + '.jpg';
         link.target = '_blank';
         link.className = 'aspect-[4/3] rounded-xl overflow-hidden bg-white/5 border border-white/10';
         const img = document.createElement('img');
         img.alt = (isCert ? 'Certificate – ' : 'Documentation – ') + item.dataset.name;
         img.className = 'w-full h-full ' + (isCert ? 'object-contain' : 'object-cover');
-        img.onerror = () => {
-          link.remove();
-          if (!gallery.children.length) empty.classList.remove('hidden');
-        };
-        img.src = link.href;
         link.appendChild(img);
         gallery.appendChild(link);
+        loadImg(img, link, dir + name, () => {
+          link.remove();
+          if (!gallery.children.length) empty.classList.remove('hidden');
+        });
       });
       expDialog.showModal();
     };
@@ -889,6 +903,15 @@
       document.querySelector(id).scrollIntoView({ behavior: 'instant' });
       history.pushState(null, '', id);
       await new Promise(r => setTimeout(r, 250));
+           // Animasi saat sampai di tujuan
+      document.querySelector(id).firstElementChild.animate(
+        [
+          { opacity: 0, transform: 'translateY(70px) scale(.94)', filter: 'blur(8px)' },
+          { opacity: 1, transform: 'none', filter: 'blur(0)' }
+        ],
+        { duration: 1200, delay: 150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
+      );
+
       await fx.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], opt).finished;
 
       fx.style.visibility = 'hidden';
