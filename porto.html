@@ -38,7 +38,7 @@
       }
     }
   </script>
-/* Kursor mengetik */
+  <style> /* Kursor mengetik */
 .cursor {
   display: inline-block; width: 0; height: 1em; vertical-align: -0.1em;
   border-right: 3px solid #60a5fa;
@@ -54,7 +54,6 @@
   color: #fff; font: 700 2.5rem 'Plus Jakarta Sans', sans-serif;
   visibility: hidden; pointer-events: none;
 }
-  <style>
     html { scroll-behavior: smooth; }
 
     .skill-badge {
@@ -842,6 +841,61 @@
     });
     document.getElementById('expClose').addEventListener('click', () => expDialog.close());
     expDialog.addEventListener('click', e => { if (e.target === expDialog) expDialog.close(); });
+    // Efek mengetik pada nama
+{
+  const nameEl = document.querySelector('#home h1');
+  const text = 'Siti Jamilah';
+  const show = n => {
+    nameEl.innerHTML = text.slice(0, n) + '<span class="cursor"></span>' +
+      '<span style="visibility:hidden">' + text.slice(n) + '</span>';
+  };
+  const type = () => {
+    let n = 0;
+    const timer = setInterval(() => {
+      show(++n);
+      if (n === text.length) clearInterval(timer);
+    }, 150); // makin besar angkanya, makin lambat
+  };
+  show(0);
+  const introEl = document.getElementById('intro');
+  new MutationObserver((_, obs) => {
+    if (introEl.classList.contains('skip')) {
+      obs.disconnect();
+      setTimeout(type, 900);
+    }
+  }).observe(introEl, { attributes: true, attributeFilter: ['class'] });
+}
+
+// Efek buka halaman saat menu diklik
+{
+  const fx = document.createElement('div');
+  fx.id = 'pageFx';
+  document.body.appendChild(fx);
+  let busy = false;
+
+  document.querySelectorAll('nav a[href^="#"]').forEach(a => {
+    a.addEventListener('click', async e => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+
+      const id = a.getAttribute('href');
+      fx.textContent = id === '#home' ? 'Home' : a.textContent.trim();
+      fx.style.visibility = 'visible';
+      const opt = { duration: 450, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
+
+      await fx.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], opt).finished;
+      document.querySelector(id).scrollIntoView({ behavior: 'instant' });
+      history.pushState(null, '', id);
+      await new Promise(r => setTimeout(r, 250));
+      await fx.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], opt).finished;
+
+      fx.style.visibility = 'hidden';
+      busy = false;
+    });
+  });
+}
   </script>
 </body>
 </html>
