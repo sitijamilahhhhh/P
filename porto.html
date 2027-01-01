@@ -38,7 +38,22 @@
       }
     }
   </script>
+/* Kursor mengetik */
+.cursor {
+  display: inline-block; width: 0; height: 1em; vertical-align: -0.1em;
+  border-right: 3px solid #60a5fa;
+  animation: blink .8s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
 
+/* Layar transisi halaman */
+#pageFx {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #172f55, #050b16);
+  color: #fff; font: 700 2.5rem 'Plus Jakarta Sans', sans-serif;
+  visibility: hidden; pointer-events: none;
+}
   <style>
     html { scroll-behavior: smooth; }
 
