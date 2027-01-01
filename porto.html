@@ -828,27 +828,5 @@
     document.getElementById('expClose').addEventListener('click', () => expDialog.close());
     expDialog.addEventListener('click', e => { if (e.target === expDialog) expDialog.close(); });
   </script>
-// Animasi muncul saat digulir
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const targets = document.querySelectorAll(
-    'section:not(#home) h2, .edu-item, .exp-item, .skill-badge, #certificates a, #contact a'
-  );
-  const observer = new IntersectionObserver(entries => {
-    entries.filter(e => e.isIntersecting).forEach((e, i) => {
-      const el = e.target;
-      observer.unobserve(el);
-      el.style.animationDelay = (i * 0.08) + 's';
-      el.classList.add('show');
-      el.addEventListener('animationend', () => {
-        el.classList.remove('reveal', 'show');
-        el.style.animationDelay = '';
-      }, { once: true });
-    });
-  });
-  targets.forEach(el => {
-    el.classList.add('reveal');
-    observer.observe(el);
-  });
-}
 </body>
 </html>
